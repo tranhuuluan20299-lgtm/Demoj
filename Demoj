@@ -1,0 +1,108 @@
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
+local LP = Players.LocalPlayer
+
+-- GUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = game.CoreGui
+ScreenGui.Name = "MinhHieuVIP"
+
+local Frame = Instance.new("Frame")
+Frame.Parent = ScreenGui
+Frame.Size = UDim2.new(0,250,0,180)
+Frame.Position = UDim2.new(0.5,-125,0.5,-90)
+Frame.BackgroundColor3 = Color3.fromRGB(255,0,0)
+Frame.Active = true
+Frame.Draggable = true
+
+local Title = Instance.new("TextLabel")
+Title.Parent = Frame
+Title.Size = UDim2.new(1,0,0,30)
+Title.BackgroundTransparency = 1
+Title.Text = "🔥 Minh Hieu VIP 🔥"
+Title.TextColor3 = Color3.new(1,1,1)
+Title.TextScaled = true
+
+-- Fly Button
+local FlyBtn = Instance.new("TextButton")
+FlyBtn.Parent = Frame
+FlyBtn.Size = UDim2.new(0,220,0,35)
+FlyBtn.Position = UDim2.new(0,15,0,40)
+FlyBtn.Text = "Fly : OFF"
+
+local Flying = false
+local BV
+
+FlyBtn.MouseButton1Click:Connect(function()
+	Flying = not Flying
+
+	if Flying then
+		FlyBtn.Text = "Fly : ON"
+
+		local HRP = LP.Character and LP.Character:FindFirstChild("HumanoidRootPart")
+		if HRP then
+			BV = Instance.new("BodyVelocity")
+			BV.MaxForce = Vector3.new(999999,999999,999999)
+			BV.Parent = HRP
+
+			task.spawn(function()
+				while Flying and BV and HRP do
+					BV.Velocity = workspace.CurrentCamera.CFrame.LookVector * 80
+					task.wait()
+				end
+			end)
+		end
+	else
+		FlyBtn.Text = "Fly : OFF"
+		if BV then BV:Destroy() end
+	end
+end)
+
+-- Speed Box
+local SpeedBox = Instance.new("TextBox")
+SpeedBox.Parent = Frame
+SpeedBox.Size = UDim2.new(0,220,0,35)
+SpeedBox.Position = UDim2.new(0,15,0,85)
+SpeedBox.PlaceholderText = "Nhập tốc độ 1 - 1000"
+
+SpeedBox.FocusLost:Connect(function()
+	local num = tonumber(SpeedBox.Text)
+	if num then
+		local Hum = LP.Character and LP.Character:FindFirstChildOfClass("Humanoid")
+		if Hum then
+			Hum.WalkSpeed = math.clamp(num,1,1000)
+		end
+	end
+end)
+
+-- Red Eyes Button
+local EyeBtn = Instance.new("TextButton")
+EyeBtn.Parent = Frame
+EyeBtn.Size = UDim2.new(0,220,0,35)
+EyeBtn.Position = UDim2.new(0,15,0,130)
+EyeBtn.Text = "Red Eyes"
+
+EyeBtn.MouseButton1Click:Connect(function()
+	local Char = LP.Character
+	if not Char then return end
+
+	local Head = Char:FindFirstChild("Head")
+	if not Head then return end
+
+	for i = 1,2 do
+		local Eye = Instance.new("Part")
+		Eye.Shape = Enum.PartType.Ball
+		Eye.Size = Vector3.new(0.2,0.2,0.2)
+		Eye.Material = Enum.Material.Neon
+		Eye.Color = Color3.fromRGB(255,0,0)
+		Eye.CanCollide = false
+		Eye.Parent = Char
+
+		local Weld = Instance.new("WeldConstraint")
+		Weld.Part0 = Head
+		Weld.Part1 = Eye
+		Weld.Parent = Eye
+
+		Eye.Position = Head.Position + Vector3.new(i == 1 and -0.15 or 0.15,0.05,-0.5)
+	end
+end)
